@@ -199,12 +199,17 @@ def go_stdlib(name:str, tags:list=CONFIG.GO.BUILD_TAGS, labels:list=[], visibili
         flags += ' -race'
     # We have to take some care to compile this in our working directory and not try to install
     # it to the existing GOROOT, which might not be writable.
+    # The srcs rule has already copied GOROOT/src and it's linked into our working directory, so we
+    # move it into place rather than copying GOROOT/src again (only pkg needs copying), then move it
+    # back so the package info refers to the srcs rule's paths.
     cmds = [
         'GOROOT="`$TOOLS_GO env GOROOT`"',
-        'cp -r "$GOROOT/src" "$GOROOT/pkg" .',
+        'mv "$SRCS" src',
+        'cp -r "$GOROOT/pkg" .',
         f"GOROOT=$TMP_DIR $TOOLS_GO install{flags} --trimpath std",
         "rm -rf pkg/tool pkg/include",
         "mv pkg $OUTS_PKG",
+        'mv src "$SRCS"',
         f'find "$OUTS_PKG" -name "*.a" | sed -e "s=^$OUTS_PKG/{CONFIG.OS}_{CONFIG.ARCH}{suffix}/==" | sed -e s="\.a$"== | xargs -I{{}} echo "packagefile {{}}="$PKG_DIR/$OUTS_PKG"/{CONFIG.OS}_{CONFIG.ARCH}{suffix}/{{}}.a" | sort -u > $OUTS_IC',
         '$TOOLS_PLZGO m -m "" --srcs "$SRCS" --importconfig "$OUTS_IC" > $OUTS_PKG_INFO',
     ]
