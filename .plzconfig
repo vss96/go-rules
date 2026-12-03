@@ -164,6 +164,12 @@ Help = Support Go 1.20's coverage redesign. This option now has no effect and wi
 Optional = true
 Help = The Go build mode to target (see `go help buildmode` for info)
 
+[PluginConfig "compile_concurrency"]
+Type = int
+DefaultValue = 4
+Inherit = true
+Help = Number of goroutines the Go compiler may use to compile functions within a single package (its -c flag). This is the minimum that `go build` uses. It speeds up rebuilding large packages, which other targets often wait on. Set it to 1 to keep each compile single-threaded, for example to limit CPU use on a shared machine. The compiler ignores it when it is incompatible with other flags, such as -race.
+
 [PluginConfig "race"]
 Type = bool
 DefaultValue = false

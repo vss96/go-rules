@@ -1778,6 +1778,8 @@ def _go_library_cmds(name, import_path:str="", complete=True, all_srcs=False, co
         filter_cmd = f'filtered_srcs={srcs_var}; '
 
     compile_cmd = f'{tool} -importcfg importconfig -trimpath "$TMP_DIR" {complete_flag}{embed_flag} -pack {out_cmd}'
+    if CONFIG.GO.COMPILE_CONCURRENCY > 1:
+        compile_cmd += f' -c={CONFIG.GO.COMPILE_CONCURRENCY}'
     package_flag = f" -p {import_path}" if import_path else ""
     if CONFIG.GO.RACE:
         compile_cmd += ' -race'
